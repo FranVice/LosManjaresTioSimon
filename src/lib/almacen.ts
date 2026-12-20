@@ -1,0 +1,114 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { BlobPreconditionFailedError, del, get, list, put } from "@vercel/blob";
+import { SUBIDA } from "./fotos";
+import { ErrorContenido, validar, type Contenido } from "./contenido";
+
+/**
+ * Dónde vive lo que edita el restaurante. En un ordenador o servidor propio, en la carpeta `datos`.
+ * En Vercel no hay disco: se usa su almacén privado (Blob) y `datos/contenido.json` solo sirve de punto de partida.
+ */
+const MAX_COPIAS = 30;
+const EN_VERCEL = Boolean(process.env.VERCEL);
+const RAIZ = path.resolve(/* turbopackIgnore: true */ process.env.MANJARES_DATOS ?? path.join(process.cwd(), "datos"));
+const ARCHIVO = "contenido.json";
+const CHOQUE = "Alguien ha guardado cambios desde otro sitio. Recarga la página para verlos antes de seguir.";
+
+interface Almacen {
+  leer(nombre: string): Promise<{ datos: Buffer; marca?: string } | null>;
+  /** `marca` = lo que había al leer: si ya no coincide, no escribe. */
+  escribir(nombre: string, datos: string | Buffer, marca?: string): Promise<void>;
+  copias(): Promise<string[]>;
+  borrar(nombres: string[]): Promise<void>;
+}
+
+const disco: Almacen = {
+  leer: async (n) => {
+    try {
+      return { datos: await readFile(path.join(RAIZ, n)) };
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw e;
+    }
+  },
+  // Escribe en un temporal y lo renombra: nunca queda a medias.
+  escribir: async (n, datos) => {
+    const destino = path.join(RAIZ, n);
+    await mkdir(path.dirname(destino), { recursive: true });
+    const tmp = `${destino}.${randomBytes(4).toString("hex")}.tmp`;
+    await writeFile(tmp, datos);
+    await rename(tmp, destino);
+  },
+  copias: async () => (await readdir(path.join(RAIZ, "copias"))).map((f) => `copias/${f}`),
+  borrar: async (ns) => void (await Promise.all(ns.map((n) => unlink(path.join(RAIZ, n))))),
+};
+
+const nube: Almacen = {
+  leer: async (n) => {
+    const r = await get(n, { access: "private", useCache: false });
+    if (!r || r.statusCode !== 200) return null;
+    return { datos: Buffer.from(await new Response(r.stream).arrayBuffer()), marca: r.blob.etag };
+  },
+  escribir: async (n, datos, marca) => {
+    try {
+      await put(n, datos, { access: "private", contentType: n.endsWith(".webp") ? "image/webp" : "application/json", ...(marca ? { ifMatch: marca, allowOverwrite: true } : { allowOverwrite: n.startsWith("copias/") }) });
+    } catch (e) {
+      if (e instanceof BlobPreconditionFailedError) throw new ErrorContenido(CHOQUE);
+      throw e;
+    }
+  },
+  copias: async () => (await list({ prefix: "copias/" })).blobs.map((b) => b.pathname),
+  borrar: async (ns) => void (ns.length && (await del(ns))),
+};
+
+const almacen = EN_VERCEL ? nube : disco;
+
+/** Si nadie ha guardado todavía en la nube, vale la carta que viene con la web. */
+async function actual() {
+  const a = (await almacen.leer(ARCHIVO)) ?? (EN_VERCEL ? await disco.leer(ARCHIVO) : null);
+  if (!a) throw new Error("No encuentro contenido.json");
+  const txt = a.datos.toString("utf8");
+  return { txt, marca: a.marca, contenido: validar(JSON.parse(txt)) };
+}
+
+export const leer = async (): Promise<Contenido> => (await actual()).contenido;
+
+let cola: Promise<unknown> = Promise.resolve();
+/** Guarda si nadie ha guardado antes, y deja copia de lo que había. */
+export function guardar(entrada: unknown): Promise<Contenido> {
+  const tarea = cola.then(async () => {
+    const nuevo = validar(entrada);
+    const { txt, marca, contenido } = await actual();
+    if (nuevo.version !== contenido.version) throw new ErrorContenido(CHOQUE);
+    nuevo.version++;
+    await almacen.escribir(`copias/contenido-${String(contenido.version).padStart(6, "0")}.json`, txt);
+    await almacen.escribir(ARCHIVO, `${JSON.stringify(nuevo, null, 2)}\n`, marca);
+    // Ya está guardado: si falla la limpieza de copias antiguas, no es un error para quien guarda.
+    try {
+      await almacen.borrar((await almacen.copias()).sort().slice(0, -MAX_COPIAS));
+    } catch (e) {
+      console.error("[panel] limpiar copias", e);
+    }
+    return nuevo;
+  });
+  cola = tarea.catch(() => {});
+  return tarea;
+}
+
+/** Vuelve a codificar la foto: fuera metadatos (ubicación incluida) y cualquier cosa que no sea imagen. */
+export async function guardarFoto(datos: Buffer): Promise<string> {
+  const { default: sharp } = await import("sharp");
+  let r;
+  try {
+    r = await sharp(datos, { limitInputPixels: 60_000_000 }).rotate().resize(1280, 1280, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
+  } catch {
+    throw new ErrorContenido("Ese archivo no es una foto que se pueda usar. Prueba con JPG o PNG.");
+  }
+  const nombre = `${randomBytes(8).toString("hex")}-${r.info.width}x${r.info.height}.webp`;
+  await almacen.escribir(`subidas/${nombre}`, r.data);
+  return nombre;
+}
+
+export const leerFoto = async (nombre: string): Promise<Buffer | null> => (SUBIDA.test(nombre) ? ((await almacen.leer(`subidas/${nombre}`))?.datos ?? null) : null);

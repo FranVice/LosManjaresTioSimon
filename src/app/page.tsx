@@ -1,0 +1,168 @@
+import type { Metadata } from "next";
+import { Cinta, Sello } from "@/components/Cinta";
+import { Carrusel } from "@/components/Carrusel";
+import { Foto } from "@/components/Foto";
+import { Liquido } from "@/components/Liquido";
+import { BarraMovil, Cabecera, Horario, Pie } from "@/components/Marco";
+import { Pizarra } from "@/components/Pizarra";
+import { Reserva } from "@/components/Reserva";
+import { leer } from "@/lib/almacen";
+import { euros } from "@/lib/contenido";
+import { hoyEnMurcia, LOCAL, MAPA } from "@/lib/local";
+import { jsonLd, restaurante } from "@/lib/schema";
+
+// Las ofertas empiezan y acaban por fecha: la página se rehace sola cada 10 minutos.
+export const revalidate = 600;
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/", type: "website", locale: "es_ES", siteName: LOCAL.nombre } };
+
+const MESA = ["montadito-cebolla", "burrata", "gambas-crujientes", "entrecot", "hamburguesa", "queso-frutos-secos", "patatas-carne-queso", "montadito-lombarda", "copa-de-vino", "postre-helado"];
+
+const INSTA = ["mesa-servida", "croquetones", "montadito-queso", "cocina", "patatas-salsa", "bocadillo"];
+
+export default async function Inicio() {
+  const c = await leer();
+  const platos = c.categorias.flatMap((k) => k.platos).filter((p) => !p.agotado);
+  const croquetas = platos.filter((p) => p.foto && /croqueta/i.test(p.nombre)).slice(0, 3);
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(restaurante())} />
+      <Cabecera />
+      <main id="contenido">
+        <section className="portada">
+          <div className="portada-txt">
+            <h1>
+              Los Manjares del&nbsp;Tío&nbsp;Simón <small>Restaurante y tapería en Murcia</small>
+            </h1>
+            <p>Marineras, zarangollo y croquetas que no se parecen a ninguna otra, en el barrio de Santa Eulalia.</p>
+            <div className="acciones">
+              <Cinta href="/carta">Ver la carta</Cinta>
+              <a className="telefono" href={`tel:${LOCAL.tel}`}>
+                {LOCAL.telefono}
+              </a>
+            </div>
+          </div>
+          <div className="portada-fotos">
+            <Foto id="croqueta-puerro" sizes="(max-width: 900px) 58vw, 25vw" prioridad />
+            <Foto id="pulpo-a-la-brasa" sizes="(max-width: 900px) 40vw, 18vw" prioridad />
+            <Sello href="#reservar" texto="Reserva tu mesa">
+              ↓
+            </Sello>
+          </div>
+        </section>
+
+        <Pizarra c={c} hoy={hoyEnMurcia()} />
+
+        {croquetas.length > 1 && (
+          <section className="croquetas" aria-labelledby="t-croquetas">
+            <div className="azulejo" aria-hidden />
+            <div className="croquetas-in">
+              <h2 id="t-croquetas">Aquí la croqueta se sale de la norma</h2>
+              <ul>
+                {croquetas.map((p) => (
+                  <li key={p.id}>
+                    <Foto id={p.foto} sizes="(max-width: 700px) 74vw, 28vw" />
+                    <h3>{p.nombre}</h3>
+                    {p.descripcion && <p>{p.descripcion}</p>}
+                    <b>
+                      {euros(p.precio)}
+                      {p.porUnidad && <small> la unidad</small>}
+                    </b>
+                  </li>
+                ))}
+              </ul>
+              <Cinta href="/carta" tono="tinta">
+                La carta completa
+              </Cinta>
+            </div>
+          </section>
+        )}
+
+        <section className="mesa" aria-labelledby="t-mesa">
+          <Carrusel titulo="Lo que sale de la cocina">
+            {MESA.map((f) => (
+              <Foto key={f} id={f} sizes="(max-width: 700px) 62vw, 300px" />
+            ))}
+          </Carrusel>
+        </section>
+
+        <section className="local" id="local" aria-labelledby="t-local">
+          <div className="local-fotos">
+            <Foto id="comedor" sizes="(max-width: 900px) 70vw, 30vw" />
+            <Foto id="lampara-esparto" sizes="(max-width: 900px) 40vw, 17vw" />
+          </div>
+          <div className="local-txt">
+            <h2 id="t-local">Techo de caña, lámparas de esparto y mesa puesta</h2>
+            <p>Estamos en el barrio de Santa Eulalia, cerca de la muralla árabe y a un paseo de la Catedral. Puedes venir a tapear, a comer de menú o a cenar sin prisa.</p>
+            <ul className="detalles">
+              <li>Terraza</li>
+              <li>Acceso y aseo adaptados</li>
+              <li>Tronas para los pequeños</li>
+              <li>Opciones sin gluten en la carta</li>
+              <li>Perros bienvenidos fuera</li>
+            </ul>
+            <p className="nota-google">
+              <b>4,1</b>
+              <span>
+                de 5 en Google, con más de 800 opiniones.{" "}
+                <a href={MAPA.ver} target="_blank" rel="noopener">
+                  Léelas en Google Maps
+                </a>
+              </span>
+            </p>
+          </div>
+        </section>
+
+        <section className="reservar" id="reservar" aria-labelledby="t-reservar">
+          <Liquido />
+          <div className="reservar-in">
+            <div>
+              <h2 id="t-reservar">Guárdate un sitio en la mesa</h2>
+              <p>Lo más rápido es llamar:</p>
+              <a className="telefono grande" href={`tel:${LOCAL.tel}`}>
+                {LOCAL.telefono}
+              </a>
+            </div>
+            <Reserva />
+          </div>
+        </section>
+
+        <section className="llegar" id="llegar" aria-labelledby="t-llegar">
+          <div>
+            <h2 id="t-llegar">Cómo llegar</h2>
+            <p>
+              {LOCAL.calle}, {LOCAL.cp} Murcia.
+              <br />
+              Barrio de Santa Eulalia.
+            </p>
+            <Horario />
+            <Cinta href={MAPA.llegar} target="_blank" rel="noopener">
+              Ir con Google Maps
+            </Cinta>
+          </div>
+          <iframe className="mapa" src={MAPA.incrustar} title={`Mapa de Google: ${LOCAL.nombre}, ${LOCAL.calle}, Murcia`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        </section>
+
+        <section className="insta" aria-labelledby="t-insta">
+          <div className="insta-in">
+            <div>
+              <h2 id="t-insta">{LOCAL.arroba}</h2>
+              <p>En Instagram enseñamos los platos nuevos y lo que se cuece cada semana.</p>
+              <Cinta href={LOCAL.instagram} target="_blank" rel="noopener" tono="tinta">
+                Síguenos en Instagram
+              </Cinta>
+            </div>
+            <div className="insta-fotos">
+              {INSTA.map((f) => (
+                <a key={f} href={LOCAL.instagram} target="_blank" rel="noopener" tabIndex={-1} aria-hidden>
+                  <Foto id={f} alt="" sizes="(max-width: 900px) 31vw, 250px" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <Pie />
+      <BarraMovil />
+    </>
+  );
+}

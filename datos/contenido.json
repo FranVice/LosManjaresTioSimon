@@ -1,0 +1,429 @@
+{
+  "version": 1,
+  "categorias": [
+    {
+      "id": "raciones",
+      "nombre": "Raciones",
+      "platos": [
+        {
+          "id": "p459861",
+          "nombre": "Zarangollo",
+          "descripcion": "",
+          "precio": 5.0,
+          "alergenos": [
+            "Huevo"
+          ]
+        },
+        {
+          "id": "p459845",
+          "nombre": "Aceitunas picantes",
+          "descripcion": "",
+          "precio": 2.0,
+          "alergenos": []
+        },
+        {
+          "id": "p459829",
+          "nombre": "Ensaladilla rusa",
+          "descripcion": "",
+          "precio": 3.5,
+          "alergenos": [
+            "Huevo",
+            "Pescado"
+          ]
+        },
+        {
+          "id": "p459835",
+          "nombre": "Marinera",
+          "descripcion": "",
+          "precio": 2.7,
+          "alergenos": [
+            "Gluten",
+            "Huevo",
+            "Pescado"
+          ],
+          "foto": "marinera"
+        },
+        {
+          "id": "p459833",
+          "nombre": "Ensaladilla de cangrejo",
+          "descripcion": "",
+          "precio": 3.8,
+          "alergenos": [
+            "Gluten",
+            "Huevo",
+            "Crustáceos",
+            "Pescado",
+            "Soja",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p465111",
+          "nombre": "Mariposa",
+          "descripcion": "En rosquilla ensaladilla de cangrejo, salmón y eneldo",
+          "precio": 2.9,
+          "alergenos": [
+            "Gluten",
+            "Huevo",
+            "Crustáceos",
+            "Pescado",
+            "Soja"
+          ]
+        },
+        {
+          "id": "p459851",
+          "nombre": "Caballitos",
+          "descripcion": "Opción sin gluten",
+          "precio": 2.6,
+          "alergenos": [
+            "Gluten",
+            "Crustáceos",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p464755",
+          "nombre": "Caballito japo",
+          "descripcion": "Crujiente con mayonesa wasabi",
+          "precio": 2.8,
+          "alergenos": [
+            "Gluten",
+            "Crustáceos",
+            "Soja"
+          ]
+        },
+        {
+          "id": "p459855",
+          "nombre": "Tigres",
+          "descripcion": "",
+          "precio": 2.8,
+          "alergenos": [
+            "Gluten",
+            "Leche",
+            "Huevo",
+            "Crustáceos",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p459867",
+          "nombre": "Croqueta de puerro",
+          "descripcion": "Con leche de coco",
+          "precio": 2.8,
+          "porUnidad": true,
+          "alergenos": [
+            "Gluten"
+          ],
+          "foto": "croqueta-puerro"
+        },
+        {
+          "id": "p459865",
+          "nombre": "Croqueta sexy",
+          "descripcion": "Bacon con cereales y siropes de fresa y chocolate",
+          "precio": 2.8,
+          "porUnidad": true,
+          "alergenos": [
+            "Gluten",
+            "Leche",
+            "Huevo",
+            "Soja",
+            "Sulfitos"
+          ],
+          "foto": "croqueta-sexy"
+        },
+        {
+          "id": "p464771",
+          "nombre": "Croqueta de sepia",
+          "descripcion": "En su tinta y brotes de cebolla",
+          "precio": 3.0,
+          "porUnidad": true,
+          "alergenos": [
+            "Gluten",
+            "Leche",
+            "Huevo",
+            "Crustáceos",
+            "Pescado",
+            "Apio",
+            "Moluscos",
+            "Sulfitos"
+          ],
+          "foto": "croqueta-sepia"
+        },
+        {
+          "id": "p464777",
+          "nombre": "Pastel de verduras",
+          "descripcion": "Con gelatina de manzana y salsa de pimiento",
+          "precio": 4.5,
+          "alergenos": [
+            "Gluten",
+            "Leche",
+            "Huevo",
+            "Apio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paracompartir",
+      "nombre": "Para compartir",
+      "platos": [
+        {
+          "id": "p459793",
+          "nombre": "Surtido de quesos al corte",
+          "descripcion": "Gouda al pesto, Marcel Petit Aoc Reserva vaca, Comte Elegance 12 meses, Gouda aceituna y tomate, Le Gruyere AOP y Bishop Blue Shropshire",
+          "precio": 12.0,
+          "medio": 7.0,
+          "alergenos": [
+            "Leche"
+          ]
+        },
+        {
+          "id": "p465021",
+          "nombre": "Huevos rotos con jamón",
+          "descripcion": "Y chorizo picante",
+          "precio": 10.0,
+          "alergenos": [
+            "Huevo"
+          ]
+        },
+        {
+          "id": "p465055",
+          "nombre": "Huevos rotos vegetales",
+          "descripcion": "Aguacate, cherry y cebolla crujiente (opción sin gluten)",
+          "precio": 12.0,
+          "alergenos": [
+            "Gluten",
+            "Huevo"
+          ]
+        },
+        {
+          "id": "p459815",
+          "nombre": "Huevos rotos con gulas y gambas",
+          "descripcion": "",
+          "precio": 12.0,
+          "alergenos": [
+            "Gluten",
+            "Huevo",
+            "Crustáceos",
+            "Pescado",
+            "Soja"
+          ]
+        },
+        {
+          "id": "p465001",
+          "nombre": "Nachos con carne mixta",
+          "descripcion": "Pico de gallo, mozarela (opción sin lactosa) y guacamole",
+          "precio": 15.0,
+          "alergenos": [
+            "Leche",
+            "Mostaza",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p459817",
+          "nombre": "Sepia en salsa verde",
+          "descripcion": "",
+          "precio": 15.0,
+          "alergenos": [
+            "Moluscos"
+          ]
+        },
+        {
+          "id": "p459803",
+          "nombre": "Revuelto de setas",
+          "descripcion": "Con ajetes, champiñón y gambas (opción sin gluten)",
+          "precio": 12.0,
+          "medio": 7.0,
+          "alergenos": [
+            "Huevo",
+            "Crustáceos"
+          ]
+        },
+        {
+          "id": "p459801",
+          "nombre": "Calamar a la andaluza",
+          "descripcion": "",
+          "precio": 13.0,
+          "alergenos": [
+            "Gluten",
+            "Leche",
+            "Huevo",
+            "Mostaza",
+            "Moluscos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platos",
+      "nombre": "Platos",
+      "platos": [
+        {
+          "id": "p464919",
+          "nombre": "Timbal de salmón",
+          "descripcion": "Con patatas al ajo cabañil, Wakame y pepino",
+          "precio": 14.8,
+          "alergenos": [
+            "Gluten",
+            "Pescado",
+            "Sésamo",
+            "Soja",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p459943",
+          "nombre": "Carrillada",
+          "descripcion": "Al vino tinto y miel",
+          "precio": 9.0,
+          "alergenos": [
+            "Apio",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p459981",
+          "nombre": "Entrecot de ternera (350 g)",
+          "descripcion": "Con patatas a lo pobre y sal negra",
+          "precio": 25.0,
+          "alergenos": [],
+          "foto": "entrecot"
+        }
+      ]
+    },
+    {
+      "id": "patatas",
+      "nombre": "Patatas",
+      "platos": [
+        {
+          "id": "p459823",
+          "nombre": "Tío Simón",
+          "descripcion": "Con salsa guacamole, ranchera y barbacoa",
+          "precio": 9.0,
+          "alergenos": [
+            "Huevo",
+            "Mostaza",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p459825",
+          "nombre": "Bravas",
+          "descripcion": "",
+          "precio": 6.0,
+          "alergenos": [
+            "Huevo",
+            "Mostaza"
+          ]
+        },
+        {
+          "id": "p459827",
+          "nombre": "Queso y bacon",
+          "descripcion": "Opción sin lactosa",
+          "precio": 9.0,
+          "alergenos": [
+            "Leche",
+            "Sulfitos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ensaladas",
+      "nombre": "Ensaladas",
+      "platos": [
+        {
+          "id": "p459877",
+          "nombre": "Ensalada de pollo",
+          "descripcion": "Variado de lechuga, tomate cherry, pollo rebozado, queso fresco, frutos secos y salsa César.",
+          "precio": 10.0,
+          "alergenos": [
+            "Gluten",
+            "Huevo",
+            "Mostaza",
+            "Pescado",
+            "Sulfitos"
+          ]
+        },
+        {
+          "id": "p459881",
+          "nombre": "Burrata",
+          "descripcion": "Canónigos, rúcula con tomates cherry asados y burrata con pesto verde de piñones tostados",
+          "precio": 15.0,
+          "alergenos": [
+            "Leche"
+          ],
+          "foto": "burrata"
+        },
+        {
+          "id": "p459889",
+          "nombre": "Tomatico",
+          "descripcion": "Tomate raff, filetes de caballa, aceitunas picantes y alcaparras",
+          "precio": 14.0,
+          "alergenos": [
+            "Mostaza",
+            "Altramuces",
+            "Sulfitos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "montaditos",
+      "nombre": "Montaditos",
+      "platos": [
+        {
+          "id": "p459905",
+          "nombre": "Lomo y queso",
+          "descripcion": "Opción sin gluten",
+          "precio": 2.8,
+          "alergenos": [
+            "Gluten",
+            "Leche"
+          ]
+        },
+        {
+          "id": "p459899",
+          "nombre": "Salchicha",
+          "descripcion": "Opción sin gluten",
+          "precio": 2.5,
+          "alergenos": [
+            "Gluten"
+          ]
+        },
+        {
+          "id": "p459907",
+          "nombre": "Sobrasada y queso fresco",
+          "descripcion": "Opción sin gluten",
+          "precio": 2.8,
+          "alergenos": [
+            "Gluten",
+            "Leche"
+          ]
+        },
+        {
+          "id": "p459911",
+          "nombre": "Solomillo de cerdo",
+          "descripcion": "Con cebolla caramelizada (opción sin gluten)",
+          "precio": 3.5,
+          "alergenos": [
+            "Gluten",
+            "Sulfitos"
+          ]
+        }
+      ]
+    }
+  ],
+  "ofertas": [],
+  "menu": {
+    "activo": true,
+    "precio": 12,
+    "fecha": "",
+    "entrantes": [],
+    "primeros": [],
+    "segundos": [],
+    "postres": [],
+    "nota": ""
+  }
+}
