@@ -882,6 +882,69 @@ html:has(.menu:popover-open) {
   text-decoration-color: #e8b02c80;
   text-underline-offset: 0.3em;
 }
+/* Firma: las dos piezas de la W encajan al llegar al pie y se separan al pasar el ratón. */
+.firma {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(var(--ancho) + 2 * var(--margen));
+  margin: auto;
+  padding: 1.1rem var(--margen) 1.4rem;
+  font-size: 0.9375rem;
+  color: #f6f1e7c7;
+  background: linear-gradient(#f6f1e72e, #f6f1e72e) 50% 0 / calc(100% - 2 * var(--margen)) 1px no-repeat;
+}
+.firma svg {
+  height: 1.05rem;
+  margin-left: 0.15rem;
+  overflow: visible;
+}
+.firma b {
+  margin-left: -0.1rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.045em;
+  color: var(--crema);
+}
+.firma path {
+  fill: #bee604;
+  transition: translate 0.45s var(--suave);
+}
+.firma path + path {
+  fill: var(--crema);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .firma:hover path {
+    translate: -60px 38px;
+  }
+  .firma:hover path + path {
+    translate: 60px -38px;
+  }
+  /* Sin esta función del navegador, la W se ve montada desde el principio. */
+  @supports (animation-timeline: view()) {
+    .pie {
+      view-timeline: --pie;
+    }
+    .firma path {
+      animation: encaja linear both;
+      animation-timeline: --pie;
+      animation-range: entry 45% entry 97%;
+    }
+    .firma path + path {
+      animation-name: encaja-2;
+    }
+    @keyframes encaja {
+      from {
+        transform: translate(-190px, 110px);
+      }
+    }
+    @keyframes encaja-2 {
+      from {
+        transform: translate(190px, -110px);
+      }
+    }
+  }
+}
 .barra-movil {
   display: none;
 }

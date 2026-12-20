@@ -75,6 +75,18 @@ export function Horario({ d }: { d: Datos }) {
   );
 }
 
+/** Firma de Webik. Sin enlace hasta que webik.es esté abierta: cámbiala a <a href="https://webik.es">. */
+const Firma = () => (
+  <p className="firma">
+    <span>Web diseñada por</span>
+    <svg viewBox="40 22 1292 590" aria-hidden="true">
+      <path d="M104 47H270Q305 47 322 82L454 340 572 172Q597 138 635 138H785Q820 138 840 172L905 298Q893 281 868 281H752Q725 281 712 302L680 355 545 555Q522 590 485 590H360Q322 590 305 555L65 115Q46 60 104 47Z" />
+      <path d="M680 355L712 302Q725 281 752 281H868Q893 281 905 298L925 337 1062 75Q1080 42 1118 42H1270Q1325 46 1307 100L1055 550Q1030 592 990 592H850Q815 592 797 555Z" />
+    </svg>
+    <b>webik</b>
+  </p>
+);
+
 export function Pie({ d }: { d: Datos }) {
   return (
     <footer className="pie">
@@ -104,6 +116,7 @@ export function Pie({ d }: { d: Datos }) {
           </li>
         </ul>
       </div>
+      <Firma />
     </footer>
   );
 }
