@@ -1,11 +1,11 @@
 import type { Contenido } from "./contenido";
 import { foto } from "./fotos";
-import { HORARIO, hhmm, LOCAL, MAPA, SITIO } from "./local";
+import { hhmm, internacional, LOCAL, MAPA, SITIO, type Datos } from "./local";
 
 const DIA = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map((d) => `https://schema.org/${d}`);
 
 /** Sin `aggregateRating`: Google no admite que un negocio marque su propia nota. */
-export const restaurante = () => ({
+export const restaurante = (d: Datos) => ({
   "@context": "https://schema.org",
   "@type": "Restaurant",
   "@id": `${SITIO}/#restaurante`,
@@ -13,7 +13,7 @@ export const restaurante = () => ({
   url: SITIO,
   image: ["mesa-servida", "burrata", "entrecot"].map((f) => `${SITIO}${foto(f)!.src}`),
   logo: `${SITIO}/icon.png`,
-  telephone: LOCAL.tel,
+  telephone: `+${internacional(d.telefono)}`,
   email: LOCAL.email,
   priceRange: "10-20 €",
   servesCuisine: ["Murciana", "Española", "Tapas"],
@@ -22,7 +22,9 @@ export const restaurante = () => ({
   geo: { "@type": "GeoCoordinates", latitude: LOCAL.lat, longitude: LOCAL.lon },
   hasMap: MAPA.ver,
   hasMenu: `${SITIO}/carta#menu`,
-  openingHoursSpecification: HORARIO.flatMap((ts, d) => ts.map(([a, b]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DIA[d], opens: hhmm(a), closes: b === 1440 ? "23:59" : hhmm(b) }))),
+  openingHoursSpecification: d.horario.flatMap((ts, dia) => ts.map(([a, b]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DIA[dia], opens: hhmm(a), closes: b === 1440 ? "23:59" : hhmm(b) }))),
+  // Abrir y cerrar a las 00:00 es como Google entiende «cerrado todo el día».
+  ...(d.cierres.length && { specialOpeningHoursSpecification: d.cierres.map((c) => ({ "@type": "OpeningHoursSpecification", validFrom: c.desde, validThrough: c.hasta, opens: "00:00", closes: "00:00" })) }),
   sameAs: [LOCAL.instagram, LOCAL.facebook],
 });
 

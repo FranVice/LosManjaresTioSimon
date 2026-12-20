@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef } from "react";
-import { LOCAL, MAPA } from "@/lib/local";
+import { enlaceTel, MAPA, type Datos } from "@/lib/local";
 import { Cinta } from "./Cinta";
 import { Estado } from "./Estado";
 import { Redes } from "./Redes";
@@ -14,7 +14,7 @@ const ENLACES = [
 ] as const;
 
 /** Menú a pantalla completa de móvil y tableta. Con `popover`: Escape, foco y capa superior los pone el navegador. */
-export function Menu() {
+export function Menu({ d }: { d: Datos }) {
   const ref = useRef<HTMLDivElement>(null);
   const cerrar = () => ref.current?.hidePopover();
   return (
@@ -35,9 +35,9 @@ export function Menu() {
           ))}
         </nav>
         <div className="menu-pie">
-          <Estado />
-          <a className="telefono" href={`tel:${LOCAL.tel}`}>
-            {LOCAL.telefono}
+          <Estado d={d} />
+          <a className="telefono" href={enlaceTel(d)}>
+            {d.telefono}
           </a>
           <Cinta href={MAPA.llegar} target="_blank" rel="noopener" tono="tinta">
             Ir con Google Maps

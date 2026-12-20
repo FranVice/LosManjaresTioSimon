@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/pro
 import path from "node:path";
 import { BlobNotFoundError, BlobPreconditionFailedError, del, get, head, list, put } from "@vercel/blob";
 import { SUBIDA } from "./fotos";
-import { ErrorContenido, validar, type Contenido } from "./contenido";
+import { diferencias, ErrorContenido, validar, type Contenido } from "./contenido";
 
 /**
  * Dónde vive lo que edita el restaurante. En un ordenador o servidor propio, en la carpeta `datos`.
@@ -90,9 +90,11 @@ async function actual() {
 
 export const leer = async (): Promise<Contenido> => (await actual()).contenido;
 
+const copiaDe = (version: number) => `copias/contenido-${String(version).padStart(6, "0")}.json`;
+
 let cola: Promise<unknown> = Promise.resolve();
 /** Guarda si nadie ha guardado antes, y deja copia de lo que había. */
-export function guardar(entrada: unknown): Promise<Contenido> {
+export function guardar(entrada: unknown, por: string): Promise<Contenido> {
   const tarea = cola.then(async () => {
     comprobar();
     const nuevo = validar(entrada);
@@ -101,7 +103,8 @@ export function guardar(entrada: unknown): Promise<Contenido> {
     const { txt, contenido } = await actual();
     if (nuevo.version !== contenido.version) throw new ErrorContenido(CHOQUE);
     nuevo.version++;
-    await almacen.escribir(`copias/contenido-${String(contenido.version).padStart(6, "0")}.json`, txt);
+    nuevo.guardado = { por, cuando: new Date().toISOString() };
+    await almacen.escribir(copiaDe(contenido.version), txt);
     await almacen.escribir(ARCHIVO, `${JSON.stringify(nuevo, null, 2)}\n`, marca);
     // Ya está guardado: si falla la limpieza de copias antiguas, no es un error para quien guarda.
     try {
@@ -113,6 +116,38 @@ export function guardar(entrada: unknown): Promise<Contenido> {
   });
   cola = tarea.catch(() => {});
   return tarea;
+}
+
+export async function leerCopia(version: number): Promise<Contenido> {
+  const d = Number.isInteger(version) && version >= 0 ? await almacen.leer(copiaDe(version)) : null;
+  if (!d) throw new ErrorContenido("Esa versión ya no está guardada.");
+  return validar(JSON.parse(d.toString("utf8")));
+}
+
+export interface Version {
+  version: number;
+  guardado?: Contenido["guardado"];
+  /** Apartados que se cambiaron justo después. */
+  cambios: string[];
+}
+/** Las versiones anteriores, de la más nueva a la más antigua. */
+export async function versiones(): Promise<Version[]> {
+  const nombres = await almacen.copias().catch((e) => {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw e;
+  });
+  const numeros = nombres.flatMap((n) => /contenido-(\d+)\.json$/.exec(n)?.[1] ?? []).map(Number);
+  const [hoy, ...copias] = await Promise.all([
+    leer(),
+    ...numeros.map((n) =>
+      leerCopia(n).catch((e) => {
+        console.error(`[panel] copia ${n} ilegible`, e);
+        return null;
+      }),
+    ),
+  ]);
+  const l = copias.filter((c): c is Contenido => c !== null && c.version < hoy.version).sort((a, b) => b.version - a.version);
+  return l.map((c, i) => ({ version: c.version, guardado: c.guardado, cambios: diferencias(c, l[i - 1] ?? hoy) }));
 }
 
 /** Vuelve a codificar la foto: fuera metadatos (ubicación incluida) y cualquier cosa que no sea imagen. */

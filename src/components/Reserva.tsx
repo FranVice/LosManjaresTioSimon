@@ -1,30 +1,28 @@
 "use client";
 import { useState } from "react";
-import { DIAS, HORARIO, hhmm, hora, hoyEnMurcia, LOCAL } from "@/lib/local";
+import { cierreEn, diaDe, hhmm, hora, hoyEnMurcia, internacional, losDias, tramosEn, type Datos } from "@/lib/local";
 import { CintaBoton } from "./Cinta";
 
-const diaDe = (f: string) => new Date(`${f}T12:00:00Z`).getUTCDay();
 /** Horas cada media hora, hasta una hora antes de cerrar. */
-const horasDe = (dia: number) =>
-  HORARIO[dia].flatMap(([a, b]) => {
+const horasDe = (d: Datos, fecha: string) =>
+  tramosEn(d, fecha).flatMap(([a, b]) => {
     const primera = Math.ceil(a / 30) * 30;
-    return Array.from({ length: Math.floor((b - 60 - primera) / 30) + 1 }, (_, i) => primera + i * 30);
+    return Array.from({ length: Math.max(0, Math.floor((b - 60 - primera) / 30) + 1) }, (_, i) => primera + i * 30);
   });
 
 /** Prepara el mensaje y abre WhatsApp. No guarda nada ni da por hecha la reserva. */
-export function Reserva() {
+export function Reserva({ d: datos }: { d: Datos }) {
   const [fecha, setFecha] = useState("");
   const [enviado, setEnviado] = useState("");
-  const dia = fecha ? diaDe(fecha) : null;
-  const horas = dia === null ? [] : horasDe(dia);
-  const cerrado = dia !== null && !horas.length;
+  const horas = fecha ? horasDe(datos, fecha) : [];
+  const cerrado = Boolean(fecha) && !horas.length;
 
   function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const cuando = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d.fecha}T12:00:00Z`));
     const texto = [`Hola, soy ${d.nombre.trim()}. Me gustaría reservar mesa para ${d.personas} el ${cuando} a las ${d.hora}${d.zona ? `, ${d.zona}` : ""}.`, d.notas.trim()].filter(Boolean).join("\n");
-    const url = `https://wa.me/${LOCAL.whatsapp}?text=${encodeURIComponent(texto)}`;
+    const url = `https://wa.me/${internacional(datos.whatsapp || datos.telefono)}?text=${encodeURIComponent(texto)}`;
     setEnviado(url);
     window.open(url, "_blank", "noopener");
   }
@@ -41,7 +39,7 @@ export function Reserva() {
       </label>
       <label className="campo">
         <span>Hora</span>
-        <select name="hora" required disabled={!horas.length} key={dia} defaultValue="">
+        <select name="hora" required disabled={!horas.length} key={fecha} defaultValue="">
           <option value="" disabled>
             {fecha ? "Elige" : "Elige antes el día"}
           </option>
@@ -73,7 +71,7 @@ export function Reserva() {
         <textarea name="notas" rows={2} maxLength={300} />
       </label>
       <p id="aviso-dia" className="aviso" role="status">
-        {cerrado && `Los ${DIAS[dia].toLowerCase()} cerramos. Elige otro día.`}
+        {cerrado && (cierreEn(datos, fecha) ? "Ese día cerramos. Elige otro." : `Los ${losDias(diaDe(fecha))} cerramos. Elige otro día.`)}
       </p>
       <CintaBoton type="submit" disabled={cerrado}>
         Enviar por WhatsApp

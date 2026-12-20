@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { leer } from "@/lib/almacen";
-import { haySesion, panelConfigurado } from "@/lib/sesion";
+import { panelConfigurado, sesion } from "@/lib/sesion";
 import { Editor } from "./Editor";
 import { Entrar } from "./Entrar";
 import "./panel.css";
@@ -16,5 +16,5 @@ export default async function Panel() {
         <p>Falta crear la contraseña. En la carpeta de la web, ejecuta «pnpm clave» y reinicia.</p>
       </main>
     );
-  return (await haySesion()) ? <Editor inicial={await leer()} /> : <Entrar />;
+  return (await sesion()) ? <Editor inicial={await leer()} /> : <Entrar />;
 }

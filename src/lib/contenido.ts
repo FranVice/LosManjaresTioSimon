@@ -1,4 +1,5 @@
 import { foto } from "./fotos";
+import { DATOS_INICIO, DIAS, type Datos } from "./local";
 
 /** Todo lo que el restaurante cambia desde el panel. Aquí se define y se valida. */
 export interface Plato {
@@ -60,6 +61,9 @@ export interface Contenido {
   categorias: Categoria[];
   ofertas: Oferta[];
   menu: MenuDia;
+  datos: Datos;
+  /** Quién y cuándo guardó esta versión. Lo pone el servidor. */
+  guardado?: { por: string; cuando: string };
 }
 
 /** Los 14 de declaración obligatoria (Reglamento UE 1169/2011). */
@@ -104,6 +108,50 @@ const fotosWeb = (v: unknown): FotosWeb => {
     }),
   ) as unknown as FotosWeb;
 };
+
+const telefono = (v: unknown, que: string) => {
+  const t = texto(v, 30, que).replace(/[\s.-]/g, "").replace(/^(\+|00)34/, "");
+  if (!/^[6-9]\d{8}$/.test(t)) mal(`Revisa ${que}: tienen que ser 9 cifras.`);
+  return t.replace(/(\d{3})(\d\d)(\d\d)(\d\d)/, "$1 $2 $3 $4");
+};
+const minuto = (v: unknown, max: number, dia: string) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max ? (v as number) : mal(`Revisa las horas del ${dia}: falta alguna o cierra más tarde de las 8:00 del día siguiente.`));
+/** Lo guardado antes de que existiera este apartado usa los datos de inicio. */
+const datosLocal = (v: unknown): Datos => {
+  if (v == null) return DATOS_INICIO;
+  const o = obj(v);
+  const semana = lista(o.horario, 7, "días");
+  if (semana.length !== 7) mal("El horario tiene que llevar los siete días.");
+  return {
+    telefono: telefono(o.telefono, "el teléfono"),
+    whatsapp: texto(o.whatsapp, 30, "el WhatsApp") && telefono(o.whatsapp, "el WhatsApp"),
+    horario: semana.map((ts, d) => {
+      const dia = DIAS[d].toLowerCase();
+      const l = lista(ts, 2, `turnos el ${dia}`).map((t): [number, number] => {
+        const [a, b] = lista(t, 2, "horas");
+        return [minuto(a, 1439, dia), minuto(b, 1920, dia)];
+      });
+      l.sort((x, y) => x[0] - y[0]);
+      if (l.some(([a, b], i) => b <= a || (i > 0 && a < l[i - 1][1]))) mal(`Revisa las horas del ${dia}: los turnos se cruzan.`);
+      return l;
+    }),
+    cierres: lista(o.cierres, 30, "cierres").map((x) => {
+      const c = obj(x);
+      const desde = fecha(c.desde, "un cierre");
+      const hasta = fecha(c.hasta, "un cierre") || desde;
+      if (!desde) mal("Falta el primer día de un cierre.");
+      if (desde > hasta) mal("En un cierre, el último día es anterior al primero.");
+      return { desde, hasta, motivo: texto(c.motivo, 60, "el motivo del cierre") };
+    }),
+  };
+};
+const quienGuardo = (v: unknown) => {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return typeof o.por === "string" && typeof o.cuando === "string" && !Number.isNaN(Date.parse(o.cuando)) ? { guardado: { por: o.por.slice(0, 40), cuando: o.cuando } } : {};
+};
+
+const APARTADOS = [["categorias", "Carta"], ["ofertas", "Ofertas"], ["menu", "Menú"], ["fotos", "Fotos"], ["datos", "Horario y teléfono"]] as const;
+/** Apartados que cambian de una versión a otra. */
+export const diferencias = (a: Contenido, b: Contenido) => APARTADOS.filter(([k]) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(([, n]) => n);
 
 /** Devuelve una copia limpia con solo los campos conocidos, o lanza un error legible. */
 export function validar(entrada: unknown): Contenido {
@@ -150,6 +198,8 @@ export function validar(entrada: unknown): Contenido {
     categorias,
     ofertas,
     menu: { activo: m.activo === true, precio: dinero(m.precio, "el menú del día"), fecha: fecha(m.fecha, "el menú del día"), entrantes: platos("entrantes"), primeros: platos("primeros"), segundos: platos("segundos"), postres: platos("postres"), nota: texto(m.nota, 160, "la nota del menú") },
+    datos: datosLocal(e.datos),
+    ...quienGuardo(e.guardado),
   };
 }
 

@@ -813,6 +813,14 @@ html:has(.menu:popover-open) {
 .llegar h2 + p {
   margin: 1.3rem 0;
 }
+.cierre {
+  max-width: 29rem;
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  background: var(--oro);
+  color: var(--tinta);
+  font-weight: 600;
+}
 .horario {
   margin: 0 0 2rem;
   max-width: 29rem;

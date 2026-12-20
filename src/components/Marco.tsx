@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DIAS, LOCAL, MAPA, tramos } from "@/lib/local";
+import { avisosCierre, DIAS, enlaceTel, hoyEnMurcia, LOCAL, MAPA, tramos, type Datos } from "@/lib/local";
 import { Cinta } from "./Cinta";
 import { Estado } from "./Estado";
 import { Menu } from "./Menu";
 import { Instagram, Redes } from "./Redes";
 
-export function Cabecera() {
+export function Cabecera({ d }: { d: Datos }) {
   return (
     <header className="cabecera">
       <a href="#contenido" className="saltar">
@@ -18,7 +18,7 @@ export function Cabecera() {
           Los Manjares <b>del Tío Simón</b>
         </span>
       </Link>
-      <Estado />
+      <Estado d={d} />
       <nav aria-label="Principal">
         <Link href="/carta">Carta</Link>
         <Link href="/#local">El local</Link>
@@ -28,19 +28,19 @@ export function Cabecera() {
       <Cinta href="/#reservar" className="cinta-corta">
         Reservar
       </Cinta>
-      <Menu />
+      <Menu d={d} />
     </header>
   );
 }
 
 /** En el móvil, lo que se viene a hacer queda siempre a un dedo. */
-export const BarraMovil = () => (
+export const BarraMovil = ({ d }: { d: Datos }) => (
   <nav className="barra-movil" aria-label="Accesos rápidos">
     <Link href="/carta">Carta</Link>
     <Link href="/#reservar" className="centro">
       Reservar
     </Link>
-    <a href={`tel:${LOCAL.tel}`}>Llamar</a>
+    <a href={enlaceTel(d)}>Llamar</a>
     <a href={LOCAL.instagram} target="_blank" rel="noopener" aria-label="Instagram">
       <Instagram />
     </a>
@@ -48,26 +48,34 @@ export const BarraMovil = () => (
 );
 
 /** Semana de lunes a domingo, con los días iguales agrupados. */
-export function Horario() {
+export function Horario({ d }: { d: Datos }) {
   const filas: { dias: number[]; txt: string }[] = [];
-  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+  for (const dia of [1, 2, 3, 4, 5, 6, 0]) {
     const u = filas.at(-1);
-    if (u?.txt === tramos(d)) u.dias.push(d);
-    else filas.push({ dias: [d], txt: tramos(d) });
+    const txt = tramos(d.horario[dia]);
+    if (u?.txt === txt) u.dias.push(dia);
+    else filas.push({ dias: [dia], txt });
   }
   return (
-    <dl className="horario">
-      {filas.map(({ dias, txt }) => (
-        <div key={dias[0]}>
-          <dt>{dias.length > 1 ? `${DIAS[dias[0]]} a ${DIAS[dias.at(-1)!].toLowerCase()}` : DIAS[dias[0]]}</dt>
-          <dd>{txt}</dd>
-        </div>
+    <>
+      {avisosCierre(d, hoyEnMurcia()).map((t) => (
+        <p key={t} className="cierre">
+          {t}
+        </p>
       ))}
-    </dl>
+      <dl className="horario">
+        {filas.map(({ dias, txt }) => (
+          <div key={dias[0]}>
+            <dt>{dias.length > 1 ? `${DIAS[dias[0]]} a ${DIAS[dias.at(-1)!].toLowerCase()}` : DIAS[dias[0]]}</dt>
+            <dd>{txt}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }
 
-export function Pie() {
+export function Pie({ d }: { d: Datos }) {
   return (
     <footer className="pie">
       <div className="azulejo" aria-hidden />
@@ -78,7 +86,7 @@ export function Pie() {
           <br />
           {LOCAL.calle}, {LOCAL.cp} {LOCAL.ciudad}
           <br />
-          <a href={`tel:${LOCAL.tel}`}>{LOCAL.telefono}</a>
+          <a href={enlaceTel(d)}>{d.telefono}</a>
           <br />
           <a href={`mailto:${LOCAL.email}`}>{LOCAL.email}</a>
         </address>

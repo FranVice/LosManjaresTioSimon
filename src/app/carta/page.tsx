@@ -23,7 +23,7 @@ export default async function Carta() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(menu(c))} />
-      <Cabecera />
+      <Cabecera d={c.datos} />
       <main id="contenido" className="carta">
         <div className="carta-cab">
           <h1>La carta</h1>
@@ -64,8 +64,8 @@ export default async function Carta() {
         <p className="carta-nota">Si tienes alergia o intolerancia, dínoslo antes de pedir y te decimos qué puedes tomar.</p>
         <Pizarra c={c} hoy={hoyEnMurcia()} />
       </main>
-      <Pie />
-      <BarraMovil />
+      <Pie d={c.datos} />
+      <BarraMovil d={c.datos} />
     </>
   );
 }

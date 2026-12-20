@@ -9,7 +9,7 @@ import { Pizarra } from "@/components/Pizarra";
 import { Reserva } from "@/components/Reserva";
 import { leer } from "@/lib/almacen";
 import { euros } from "@/lib/contenido";
-import { hoyEnMurcia, LOCAL, MAPA } from "@/lib/local";
+import { enlaceTel, hoyEnMurcia, LOCAL, MAPA } from "@/lib/local";
 import { jsonLd, restaurante } from "@/lib/schema";
 
 // Las ofertas empiezan y acaban por fecha: la página se rehace sola cada 10 minutos.
@@ -18,6 +18,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: {
 
 export default async function Inicio() {
   const c = await leer();
+  const d = c.datos;
   const platos = c.categorias.flatMap((k) => k.platos).filter((p) => !p.agotado);
   const croquetas = platos.filter((p) => p.foto && /croqueta/i.test(p.nombre)).slice(0, 3);
   // Con pocas fotos se repiten, para que la tira llene también pantallas anchas.
@@ -25,20 +26,20 @@ export default async function Inicio() {
   const tira = Array.from({ length: cocina.length * Math.ceil(10 / cocina.length) }, (_, i) => cocina[i % cocina.length]);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(restaurante())} />
-      <Cabecera />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(restaurante(d))} />
+      <Cabecera d={d} />
       <main id="contenido">
         <section className="portada">
           <div className="portada-txt">
             <h1>
               Los Manjares del&nbsp;Tío&nbsp;Simón <small>Restaurante y tapería en Murcia</small>
             </h1>
-            <Estado />
+            <Estado d={d} />
             <p>Marineras, zarangollo y croquetas que no se parecen a ninguna otra, en el barrio de Santa Eulalia.</p>
             <div className="acciones">
               <Cinta href="/carta">Ver la carta</Cinta>
-              <a className="telefono" href={`tel:${LOCAL.tel}`}>
-                {LOCAL.telefono}
+              <a className="telefono" href={enlaceTel(d)}>
+                {d.telefono}
               </a>
             </div>
           </div>
@@ -119,11 +120,11 @@ export default async function Inicio() {
             <div>
               <h2 id="t-reservar">Guárdate un sitio en la mesa</h2>
               <p>Lo más rápido es llamar:</p>
-              <a className="telefono grande" href={`tel:${LOCAL.tel}`}>
-                {LOCAL.telefono}
+              <a className="telefono grande" href={enlaceTel(d)}>
+                {d.telefono}
               </a>
             </div>
-            <Reserva />
+            <Reserva d={d} />
           </div>
         </section>
 
@@ -135,7 +136,7 @@ export default async function Inicio() {
               <br />
               Barrio de Santa Eulalia.
             </p>
-            <Horario />
+            <Horario d={d} />
             <Cinta href={MAPA.llegar} target="_blank" rel="noopener">
               Ir con Google Maps
             </Cinta>
@@ -162,8 +163,8 @@ export default async function Inicio() {
           </div>
         </section>
       </main>
-      <Pie />
-      <BarraMovil />
+      <Pie d={d} />
+      <BarraMovil d={d} />
     </>
   );
 }
