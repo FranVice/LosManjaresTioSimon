@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BlobPreconditionFailedError, del, get, list, put } from "@vercel/blob";
+import { BlobNotFoundError, BlobPreconditionFailedError, del, get, head, list, put } from "@vercel/blob";
 import { SUBIDA } from "./fotos";
 import { ErrorContenido, validar, type Contenido } from "./contenido";
 
@@ -22,8 +22,10 @@ const ARCHIVO = "contenido.json";
 const CHOQUE = "Alguien ha guardado cambios desde otro sitio. Recarga la página para verlos antes de seguir.";
 
 interface Almacen {
-  leer(nombre: string): Promise<{ datos: Buffer; marca?: string } | null>;
-  /** `marca` = lo que había al leer: si ya no coincide, no escribe. */
+  leer(nombre: string): Promise<Buffer | null>;
+  /** Identifica lo que hay guardado ahora mismo. El disco no la necesita: allí los guardados van en cola. */
+  marca?(nombre: string): Promise<string | undefined>;
+  /** Con `marca`, solo escribe si nadie ha cambiado el archivo desde entonces. */
   escribir(nombre: string, datos: string | Buffer, marca?: string): Promise<void>;
   copias(): Promise<string[]>;
   borrar(nombres: string[]): Promise<void>;
@@ -32,7 +34,7 @@ interface Almacen {
 const disco: Almacen = {
   leer: async (n) => {
     try {
-      return { datos: await readFile(path.join(RAIZ, n)) };
+      return await readFile(path.join(RAIZ, n));
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
       throw e;
@@ -53,8 +55,16 @@ const disco: Almacen = {
 const nube: Almacen = {
   leer: async (n) => {
     const r = await get(n, { access: "private", useCache: false });
-    if (!r || r.statusCode !== 200) return null;
-    return { datos: Buffer.from(await new Response(r.stream).arrayBuffer()), marca: r.blob.etag };
+    return r?.statusCode === 200 ? Buffer.from(await new Response(r.stream).arrayBuffer()) : null;
+  },
+  // La que da `get` es la de la copia comprimida que sirve la red y no vale para escribir.
+  marca: async (n) => {
+    try {
+      return (await head(n)).etag;
+    } catch (e) {
+      if (e instanceof BlobNotFoundError) return undefined;
+      throw e;
+    }
   },
   escribir: async (n, datos, marca) => {
     try {
@@ -74,8 +84,8 @@ const almacen = EN_NUBE ? nube : disco;
 async function actual() {
   const a = (await almacen.leer(ARCHIVO)) ?? (EN_NUBE ? await disco.leer(ARCHIVO) : null);
   if (!a) throw new Error("No encuentro contenido.json");
-  const txt = a.datos.toString("utf8");
-  return { txt, marca: a.marca, contenido: validar(JSON.parse(txt)) };
+  const txt = a.toString("utf8");
+  return { txt, contenido: validar(JSON.parse(txt)) };
 }
 
 export const leer = async (): Promise<Contenido> => (await actual()).contenido;
@@ -86,7 +96,9 @@ export function guardar(entrada: unknown): Promise<Contenido> {
   const tarea = cola.then(async () => {
     comprobar();
     const nuevo = validar(entrada);
-    const { txt, marca, contenido } = await actual();
+    // Antes de leer: si alguien escribe entre medias, la marca ya no valdrá y no se pisa nada.
+    const marca = await almacen.marca?.(ARCHIVO);
+    const { txt, contenido } = await actual();
     if (nuevo.version !== contenido.version) throw new ErrorContenido(CHOQUE);
     nuevo.version++;
     await almacen.escribir(`copias/contenido-${String(contenido.version).padStart(6, "0")}.json`, txt);
@@ -118,4 +130,4 @@ export async function guardarFoto(datos: Buffer): Promise<string> {
   return nombre;
 }
 
-export const leerFoto = async (nombre: string): Promise<Buffer | null> => (SUBIDA.test(nombre) ? ((await almacen.leer(`subidas/${nombre}`))?.datos ?? null) : null);
+export const leerFoto = async (nombre: string): Promise<Buffer | null> => (SUBIDA.test(nombre) ? almacen.leer(`subidas/${nombre}`) : null);
