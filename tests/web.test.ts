@@ -44,6 +44,12 @@ describe("contenido", () => {
     expect(() => validar({ ...datos(), ofertas: [oferta({ desde: "2026-12-24", hasta: "2026-12-20" })] })).toThrow(/anterior/);
     expect(() => validar({ ...datos(), ofertas: [oferta(), oferta()] })).toThrow(/repetido/);
   });
+  it("lo guardado antes de poder elegir fotos sigue valiendo, y una zona incompleta no deja huecos", () => {
+    const c = datos() as Partial<Contenido>;
+    delete c.fotos;
+    expect(validar(c).fotos.portada).toHaveLength(2);
+    expect(validar({ ...c, fotos: { portada: ["burrata"], cocina: ["burrata", "../x", "entrecot", "marinera"] } }).fotos).toMatchObject({ portada: ["croqueta-puerro", "pulpo-a-la-brasa"], cocina: ["burrata", "entrecot", "marinera"] });
+  });
   it("las líneas en blanco del menú no cuentan", () => {
     const c = datos();
     c.menu.primeros = ["Arroz", ...Array(12).fill("")];

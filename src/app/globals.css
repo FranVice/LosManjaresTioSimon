@@ -233,11 +233,11 @@ p {
   font-weight: 500;
   font-size: 1.05rem;
 }
-.cabecera nav {
+.cabecera > nav {
   display: flex;
   gap: clamp(1rem, 2.2vw, 2.2rem);
 }
-.cabecera nav a {
+.cabecera > nav a {
   padding: 0.7rem 0;
   text-decoration: none;
   background: linear-gradient(var(--oro), var(--oro)) 0 78% / 0 2px no-repeat;
@@ -471,18 +471,28 @@ p {
   padding: 0 var(--lado);
 }
 .tira {
-  display: flex;
-  gap: clamp(0.7rem, 1.2vw, 1.2rem);
   margin-top: clamp(1.6rem, 3vw, 2.6rem);
-  padding: 0 var(--lado) 1.4rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--oro) transparent;
+  padding: 0 var(--lado);
+  overflow: clip;
+  cursor: grab;
+  /* El gesto vertical sigue bajando la página; el horizontal mueve las fotos. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
+.tira[data-arrastra] {
+  cursor: grabbing;
+}
+.pista,
 .copia {
   display: flex;
   flex: none;
-  gap: inherit;
+  gap: clamp(0.7rem, 1.2vw, 1.2rem);
+}
+.pista {
+  width: max-content;
+  will-change: transform;
 }
 .tira:focus-visible {
   outline-offset: -4px;
@@ -492,6 +502,7 @@ p {
   width: clamp(14rem, 21vw, 19rem);
   max-width: none;
   aspect-ratio: 4/5;
+  pointer-events: none;
 }
 .mesa-cab {
   display: flex;
@@ -501,17 +512,103 @@ p {
   gap: 0.6rem 2rem;
   padding-right: var(--lado);
 }
-.pausa {
-  min-height: 2.75rem;
+.mandos {
+  display: flex;
+  gap: 0.4rem;
+}
+.mandos button {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px solid var(--tinta);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: background 0.35s;
+}
+.mandos svg {
+  width: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.mandos button:active {
+  background: var(--oro);
+}
+
+/* Menú de móvil y tableta */
+.menu-abre {
+  display: none;
+}
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: clamp(1.2rem, 4vw, 3rem) var(--margen) calc(2rem + env(safe-area-inset-bottom));
+  background: var(--oro);
+  color: var(--tinta);
+  overflow-y: auto;
+}
+.menu:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+html:has(.menu:popover-open) {
+  overflow: hidden;
+}
+.menu-cierra {
+  align-self: flex-end;
+  min-height: 3rem;
   padding: 0;
   border: 0;
   background: none;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--oro);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
   cursor: pointer;
+}
+.menu nav {
+  display: grid;
+  justify-items: start;
+  margin: auto 0;
+}
+.menu nav a {
+  padding: 0.16em 0;
+  font: 500 clamp(2.9rem, 13vw, 5.4rem)/1 var(--titulos);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.menu-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.8rem;
+}
+.menu .estado {
+  flex-basis: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  color: var(--tinta);
+}
+.menu .estado i {
+  background: var(--tinta);
+}
+.menu .telefono {
+  text-decoration-color: currentColor;
+}
+.portada .estado {
+  display: none;
 }
 
 /* Redes */
@@ -904,6 +1001,9 @@ p {
   .cinta-tinta:hover {
     --texto: var(--crema);
   }
+  .mandos button:hover {
+    background: var(--oro);
+  }
   .redes a:hover svg {
     scale: 1.18;
   }
@@ -913,7 +1013,7 @@ p {
   .sello:hover span {
     scale: 1.14;
   }
-  .cabecera nav a:hover {
+  .cabecera > nav a:hover {
     background-size: 100% 2px;
   }
   .indice a:hover {
@@ -922,34 +1022,58 @@ p {
   }
 }
 
+/* Móvil en horizontal: la cabecera no se queda fija, para dejar sitio a la página. */
+@media (max-height: 480px) {
+  .cabecera,
+  .indice {
+    position: static;
+  }
+}
+/* Tableta: el menú pasa a pantalla completa. */
 @media (max-width: 1080px) {
-  .cabecera nav {
+  .cabecera > nav {
     display: none;
+  }
+  .menu-abre {
+    display: grid;
+    place-content: center;
+    gap: 0.45rem;
+    width: 3rem;
+    height: 3rem;
+    margin-right: -0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .menu-abre i {
+    width: 1.7rem;
+    height: 2px;
+    background: currentColor;
+  }
+  .detalles {
+    columns: 1;
+  }
+  .portada-fotos .sello {
+    width: 6.6rem;
   }
 }
 @media (max-width: 900px) {
   body {
     padding-bottom: calc(3.9rem + env(safe-area-inset-bottom));
   }
-  .portada,
-  .local,
   .reservar-in,
   .llegar,
-  .insta-in,
   .pizarra-cols.dos,
   .carta .apartado {
     grid-template-columns: minmax(0, 1fr);
   }
   .portada {
-    background: linear-gradient(transparent 68%, var(--oro) 68%);
     min-height: 0;
-    padding-top: 1.8rem;
+    padding-block: 3rem 5rem;
   }
-  .portada h1 {
-    font-size: clamp(3.5rem, 17.5vw, 7.5rem);
-  }
-  .cabecera .cinta,
-  .cabecera .redes {
+  .cabecera > .cinta,
+  .cabecera > .redes {
     display: none;
   }
   .estado {
@@ -1000,6 +1124,19 @@ p {
   }
 }
 @media (max-width: 700px) {
+  .portada,
+  .local,
+  .insta-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portada {
+    background: linear-gradient(transparent 68%, var(--oro) 68%);
+    min-height: 0;
+    padding-top: 1.8rem;
+  }
+  .portada h1 {
+    font-size: clamp(3.5rem, 17.5vw, 7.5rem);
+  }
   .croquetas ul {
     display: flex;
     margin-inline: calc(-1 * var(--margen));
@@ -1016,11 +1153,17 @@ p {
   .tira img {
     width: 62vw;
   }
-  .detalles {
-    columns: 1;
+  .cabecera > .estado {
+    display: none;
   }
-  .estado {
-    max-width: 8.5rem;
+  .menu-abre {
+    margin-left: auto;
+  }
+  .portada .estado {
+    display: inline-flex;
+    margin: 1rem 0 0;
+    padding: 0;
+    font-size: 1rem;
   }
   .campo input,
   .campo select {
@@ -1058,6 +1201,18 @@ p {
   @keyframes subir {
     from {
       transform: translateY(5rem);
+    }
+  }
+  .menu {
+    transition: translate 0.45s var(--suave), display 0.45s allow-discrete, overlay 0.45s allow-discrete;
+    translate: 0 -100%;
+  }
+  .menu:popover-open {
+    translate: 0 0;
+  }
+  @starting-style {
+    .menu:popover-open {
+      translate: 0 -100%;
     }
   }
   @supports (animation-timeline: view()) {

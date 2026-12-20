@@ -236,14 +236,19 @@ dialog::backdrop {
   font-size: 2.2rem;
 }
 .subir {
-  display: block;
   margin: 1rem 0;
-  font-weight: 600;
 }
+/* El campo sigue ahí para el teclado y los lectores de pantalla, sin su botón gris. */
 .subir input {
-  display: block;
-  margin-top: 0.4rem;
+  position: absolute;
+  inset: 0;
   width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.subir:focus-within {
+  outline: 3px solid var(--noche);
+  outline-offset: 4px;
 }
 .fotos {
   display: grid;
@@ -291,4 +296,23 @@ dialog::backdrop {
 }
 .guardar .mal {
   color: #ffb59a;
+}
+.bloque h2 {
+  font-size: 2.1rem;
+}
+.bloque h2 + .ayuda {
+  margin: -0.6rem 0 0;
+}
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.2rem 1.6rem;
+}
+.galeria .juntos {
+  margin-top: 0.2rem;
+}
+@media (max-width: 420px) {
+  .pestanas button {
+    padding: 0 0.2rem;
+  }
 }

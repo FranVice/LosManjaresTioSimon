@@ -40,8 +40,23 @@ export interface MenuDia {
   postres: string[];
   nota: string;
 }
+/** Fotos de la portada, por zonas. */
+export interface FotosWeb {
+  portada: string[];
+  cocina: string[];
+  local: string[];
+  instagram: string[];
+}
+/** Cuántas admite cada zona y cuáles salen si no se ha elegido nada. */
+export const ZONAS: Record<keyof FotosWeb, { min: number; max: number; inicio: string[] }> = {
+  portada: { min: 2, max: 2, inicio: ["croqueta-puerro", "pulpo-a-la-brasa"] },
+  cocina: { min: 3, max: 20, inicio: ["montadito-cebolla", "burrata", "gambas-crujientes", "entrecot", "hamburguesa", "queso-frutos-secos", "patatas-carne-queso", "montadito-lombarda", "copa-de-vino", "postre-helado"] },
+  local: { min: 2, max: 2, inicio: ["comedor", "lampara-esparto"] },
+  instagram: { min: 6, max: 6, inicio: ["mesa-servida", "croquetones", "montadito-queso", "cocina", "patatas-salsa", "bocadillo"] },
+};
 export interface Contenido {
   version: number;
+  fotos: FotosWeb;
   categorias: Categoria[];
   ofertas: Oferta[];
   menu: MenuDia;
@@ -78,6 +93,17 @@ const ident = (v: unknown, vistos: Set<string>) => {
   return t;
 };
 const imagen = (v: unknown) => (typeof v === "string" && foto(v) ? v : undefined);
+
+/** Lo guardado antes de que existiera este apartado, o una zona incompleta, usa las fotos de inicio. */
+const fotosWeb = (v: unknown): FotosWeb => {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(ZONAS).map(([zona, { min, max, inicio }]) => {
+      const l = Array.isArray(o[zona]) ? (o[zona] as unknown[]).map(imagen).filter((x) => x !== undefined) : [];
+      return [zona, l.length >= min ? l.slice(0, max) : inicio];
+    }),
+  ) as unknown as FotosWeb;
+};
 
 /** Devuelve una copia limpia con solo los campos conocidos, o lanza un error legible. */
 export function validar(entrada: unknown): Contenido {
@@ -120,6 +146,7 @@ export function validar(entrada: unknown): Contenido {
   const platos = (k: string) => lista(lista(m[k], 100, k).map((v) => texto(v, 120, k)).filter(Boolean), 8, k) as string[];
   return {
     version: Number.isInteger(e.version) ? (e.version as number) : 0,
+    fotos: fotosWeb(e.fotos),
     categorias,
     ofertas,
     menu: { activo: m.activo === true, precio: dinero(m.precio, "el menú del día"), fecha: fecha(m.fecha, "el menú del día"), entrantes: platos("entrantes"), primeros: platos("primeros"), segundos: platos("segundos"), postres: platos("postres"), nota: texto(m.nota, 160, "la nota del menú") },

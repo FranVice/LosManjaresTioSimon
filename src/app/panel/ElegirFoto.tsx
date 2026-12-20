@@ -15,7 +15,7 @@ async function reducir(f: File): Promise<Blob> {
   return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error("sin imagen"))), "image/jpeg", 0.88));
 }
 
-export function ElegirFoto({ valor, para, cambiar }: { valor?: string; para: string; cambiar: (id?: string) => void }) {
+export function ElegirFoto({ valor, para, fija, cambiar }: { valor?: string; para: string; /** No se puede dejar vacía. */ fija?: boolean; cambiar: (id?: string) => void }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [abierto, setAbierto] = useState(false);
   const [msg, setMsg] = useState("");
@@ -53,7 +53,7 @@ export function ElegirFoto({ valor, para, cambiar }: { valor?: string; para: str
       >
         {valor ? "Cambiar foto" : "Poner foto"}
       </button>
-      {valor && (
+      {valor && !fija && (
         <button type="button" className="enlace" onClick={() => poner(undefined)}>
           Quitar foto
         </button>
@@ -67,8 +67,8 @@ export function ElegirFoto({ valor, para, cambiar }: { valor?: string; para: str
                 Cerrar
               </button>
             </div>
-            <label className="subir">
-              Subir una foto nueva
+            <label className="subir cinta cinta-oro">
+              <span>Subir una foto nueva</span>
               <input type="file" accept="image/*" onChange={subir} />
             </label>
             <p role="status">{msg}</p>

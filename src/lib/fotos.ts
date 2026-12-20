@@ -30,7 +30,7 @@ export const FOTOS: Record<string, { alt: string; w: number; h: number }> = {
 /** Las fotos subidas desde el panel guardan su tamaño en el nombre: `ab12-900x1200.webp`. */
 export const SUBIDA = /^[a-f0-9]{16}-(\d{1,4})x(\d{1,4})\.webp$/;
 
-export function foto(id: string | undefined, alt = "") {
+export function foto(id: string | undefined, alt = "Foto de Los Manjares del Tío Simón") {
   if (!id) return null;
   if (Object.hasOwn(FOTOS, id)) return { src: `/fotos/${id}.jpg`, ...FOTOS[id] };
   const m = SUBIDA.exec(id);

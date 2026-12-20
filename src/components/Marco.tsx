@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DIAS, LOCAL, MAPA, tramos } from "@/lib/local";
 import { Cinta } from "./Cinta";
 import { Estado } from "./Estado";
+import { Menu } from "./Menu";
 import { Instagram, Redes } from "./Redes";
 
 export function Cabecera() {
@@ -27,6 +28,7 @@ export function Cabecera() {
       <Cinta href="/#reservar" className="cinta-corta">
         Reservar
       </Cinta>
+      <Menu />
     </header>
   );
 }

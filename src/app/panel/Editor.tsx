@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CintaBoton } from "@/components/Cinta";
-import { ALERGENOS, euros, ofertasVigentes, type Categoria, type Contenido, type MenuDia, type Oferta, type Plato } from "@/lib/contenido";
+import { ALERGENOS, euros, ofertasVigentes, ZONAS, type Categoria, type Contenido, type FotosWeb, type MenuDia, type Oferta, type Plato } from "@/lib/contenido";
 import { hoyEnMurcia } from "@/lib/local";
 import { guardarCambios, salir } from "./acciones";
 import { ElegirFoto } from "./ElegirFoto";
@@ -16,7 +16,8 @@ const cambiarEn = <T,>(l: T[], i: number, p: Partial<T>) => l.map((x, j) => (j =
 const TABS = [
   ["carta", "Carta"],
   ["ofertas", "Ofertas"],
-  ["menu", "Menú del día"],
+  ["menu", "Menú"],
+  ["fotos", "Fotos"],
 ] as const;
 
 export function Editor({ inicial }: { inicial: Contenido }) {
@@ -78,6 +79,7 @@ export function Editor({ inicial }: { inicial: Contenido }) {
         {tab === "carta" && <Carta categorias={c.categorias} poner={(categorias) => poner({ categorias })} />}
         {tab === "ofertas" && <Ofertas c={c} poner={(ofertas) => poner({ ofertas })} />}
         {tab === "menu" && <Menu m={c.menu} poner={(p) => poner({ menu: { ...c.menu, ...p } })} />}
+        {tab === "fotos" && <Fotos f={c.fotos} poner={(p) => poner({ fotos: { ...c.fotos, ...p } })} />}
       </fieldset>
       <div className={`guardar ${sucio || msg.t ? "visible" : ""}`}>
         <p role="status" className={msg.mal ? "mal" : ""}>
@@ -276,6 +278,43 @@ function Ofertas({ c, poner }: { c: Contenido; poner: (o: Oferta[]) => void }) {
       <button type="button" className="enlace" onClick={() => poner([...ofertas, { id: nuevoId("o"), titulo: "", texto: "", desde: "", hasta: "", activa: true }])}>
         Añadir oferta
       </button>
+    </>
+  );
+}
+
+const TITULOS: Record<keyof FotosWeb, [string, string]> = {
+  portada: ["Portada", "Las dos fotos grandes de la entrada."],
+  cocina: ["Lo que sale de la cocina", "Las fotos que pasan solas. Entre 3 y 20."],
+  local: ["El local", "Las dos fotos del comedor."],
+  instagram: ["Instagram", "Las seis fotos que llevan a vuestro Instagram."],
+};
+
+function Fotos({ f, poner }: { f: FotosWeb; poner: (p: Partial<FotosWeb>) => void }) {
+  return (
+    <>
+      <p className="ayuda">Son las fotos de la portada. Las de cada plato se cambian en «Carta», dentro del plato.</p>
+      {(Object.keys(ZONAS) as (keyof FotosWeb)[]).map((zona) => {
+        const l = f[zona];
+        const { min, max } = ZONAS[zona];
+        const [titulo, ayuda] = TITULOS[zona];
+        return (
+          <section key={zona} className="bloque">
+            <h2>{titulo}</h2>
+            <p className="ayuda">{ayuda}</p>
+            <ul className="galeria">
+              {l.map((id, i) => (
+                <li key={`${id}-${i}`}>
+                  <ElegirFoto valor={id} para={`${titulo}, foto ${i + 1}`} fija={l.length <= min} cambiar={(n) => poner({ [zona]: n ? l.map((x, j) => (j === i ? n : x)) : l.filter((_, j) => j !== i) })} />
+                  <div className="juntos">
+                    <Orden i={i} n={l.length} que={`la foto ${i + 1} de ${titulo}`} mover={(d) => poner({ [zona]: mover(l, i, d) })} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {l.length < max && <ElegirFoto key={l.length} para={`${titulo}, foto nueva`} cambiar={(n) => n && poner({ [zona]: [...l, n] })} />}
+          </section>
+        );
+      })}
     </>
   );
 }
