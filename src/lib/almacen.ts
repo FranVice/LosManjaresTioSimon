@@ -11,7 +11,12 @@ import { ErrorContenido, validar, type Contenido } from "./contenido";
  * En Vercel no hay disco: se usa su almacén privado (Blob) y `datos/contenido.json` solo sirve de punto de partida.
  */
 const MAX_COPIAS = 30;
-const EN_VERCEL = Boolean(process.env.VERCEL);
+const EN_NUBE = Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+/** En Vercel sin almacén conectado la web se ve, pero no hay dónde guardar. */
+const SOLO_LECTURA = Boolean(process.env.VERCEL) && !EN_NUBE;
+const comprobar = () => {
+  if (SOLO_LECTURA) throw new ErrorContenido("Todavía no se puede guardar: falta conectar el almacén Blob al proyecto en Vercel.");
+};
 const RAIZ = path.resolve(/* turbopackIgnore: true */ process.env.MANJARES_DATOS ?? path.join(process.cwd(), "datos"));
 const ARCHIVO = "contenido.json";
 const CHOQUE = "Alguien ha guardado cambios desde otro sitio. Recarga la página para verlos antes de seguir.";
@@ -63,11 +68,11 @@ const nube: Almacen = {
   borrar: async (ns) => void (ns.length && (await del(ns))),
 };
 
-const almacen = EN_VERCEL ? nube : disco;
+const almacen = EN_NUBE ? nube : disco;
 
 /** Si nadie ha guardado todavía en la nube, vale la carta que viene con la web. */
 async function actual() {
-  const a = (await almacen.leer(ARCHIVO)) ?? (EN_VERCEL ? await disco.leer(ARCHIVO) : null);
+  const a = (await almacen.leer(ARCHIVO)) ?? (EN_NUBE ? await disco.leer(ARCHIVO) : null);
   if (!a) throw new Error("No encuentro contenido.json");
   const txt = a.datos.toString("utf8");
   return { txt, marca: a.marca, contenido: validar(JSON.parse(txt)) };
@@ -79,6 +84,7 @@ let cola: Promise<unknown> = Promise.resolve();
 /** Guarda si nadie ha guardado antes, y deja copia de lo que había. */
 export function guardar(entrada: unknown): Promise<Contenido> {
   const tarea = cola.then(async () => {
+    comprobar();
     const nuevo = validar(entrada);
     const { txt, marca, contenido } = await actual();
     if (nuevo.version !== contenido.version) throw new ErrorContenido(CHOQUE);
@@ -99,6 +105,7 @@ export function guardar(entrada: unknown): Promise<Contenido> {
 
 /** Vuelve a codificar la foto: fuera metadatos (ubicación incluida) y cualquier cosa que no sea imagen. */
 export async function guardarFoto(datos: Buffer): Promise<string> {
+  comprobar();
   const { default: sharp } = await import("sharp");
   let r;
   try {
