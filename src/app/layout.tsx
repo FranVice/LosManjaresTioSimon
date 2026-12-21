@@ -18,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#f6f1e7" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${titulos.variable} ${cuerpo.variable}`}>
+    <html lang="es" data-scroll-behavior="smooth" className={`${titulos.variable} ${cuerpo.variable}`}>
       <body>{children}</body>
     </html>
   );

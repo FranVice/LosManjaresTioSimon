@@ -21,7 +21,7 @@ export default async function Carta() {
   const c = await leer();
   const categorias = c.categorias.filter((k) => k.platos.length);
   return (
-    <>
+    <div className="pagina">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(menu(c))} />
       <Cabecera d={c.datos} />
       <main id="contenido" className="carta">
@@ -66,6 +66,6 @@ export default async function Carta() {
       </main>
       <Pie d={c.datos} />
       <BarraMovil d={c.datos} />
-    </>
+    </div>
   );
 }

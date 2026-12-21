@@ -25,7 +25,7 @@ export default async function Inicio() {
   const { cocina } = c.fotos;
   const tira = Array.from({ length: cocina.length * Math.ceil(10 / cocina.length) }, (_, i) => cocina[i % cocina.length]);
   return (
-    <>
+    <div className="pagina">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(restaurante(d))} />
       <Cabecera d={d} />
       <main id="contenido">
@@ -165,6 +165,6 @@ export default async function Inicio() {
       </main>
       <Pie d={d} />
       <BarraMovil d={d} />
-    </>
+    </div>
   );
 }
